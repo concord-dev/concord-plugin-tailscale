@@ -5,7 +5,7 @@ INSTALL_DIR := $(HOME)/.concord/plugins/tailscale/$(VERSION)
 .PHONY: build install clean test
 
 build:
-	go build -o $(BIN) .
+	go build -o $(BIN) ./cmd/concord-plugin-tailscale
 
 install: build
 	mkdir -p $(INSTALL_DIR)

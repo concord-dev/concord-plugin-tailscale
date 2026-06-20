@@ -1,5 +1,5 @@
-// concord-plugin-tailscale collects Tailscale tailnet device + ACL + key evidence.
-package main
+// Package tailscale collects Tailscale tailnet device + ACL + key evidence.
+package tailscale
 
 import (
 	"context"
@@ -35,12 +35,16 @@ const (
 	defaultDeviceExpiryWarning = 14 * 24 * time.Hour
 )
 
-type tsCollector struct{}
+// Collector answers Tailscale tailnet device, ACL, and auth-key evidence types.
+type Collector struct{}
 
-func (tsCollector) Source() string  { return source }
-func (tsCollector) Version() string { return version }
+// New returns a Tailscale collector.
+func New() Collector { return Collector{} }
 
-func (tsCollector) Probe(ctx context.Context) error {
+func (Collector) Source() string  { return source }
+func (Collector) Version() string { return version }
+
+func (Collector) Probe(ctx context.Context) error {
 	if os.Getenv(envFixture) != "" {
 		return nil
 	}
@@ -57,7 +61,7 @@ func (tsCollector) Probe(ctx context.Context) error {
 	return nil
 }
 
-func (tsCollector) Handlers() []plugin.TypeHandler {
+func (Collector) Handlers() []plugin.TypeHandler {
 	return []plugin.TypeHandler{
 		{Type: typeDevices, Description: "Tailnet device inventory; flags devices with expired or near-expiry keys and devices without tag coverage", Handle: handleDevices},
 		{Type: typeACL, Description: "Tailnet ACL JSON; flags absence of rules and presence of wildcard-action rules", Handle: handleACL},
@@ -425,12 +429,4 @@ func loadFixture(ref plugin.EvidenceRef) ([]item, error) {
 		return nil, fmt.Errorf("parsing fixture %s: %w", path, err)
 	}
 	return items, nil
-}
-
-func main() {
-	plugin.ServeSimple(tsCollector{},
-		plugin.WithDocs("https://github.com/concord-dev/concord-plugin-tailscale"),
-		plugin.WithOptionalEnv(envAPIKey, envTailnet, envFixture, "TAILSCALE_API_BASE"),
-		plugin.WithPermissions(plugin.Permissions{Network: []string{"api.tailscale.com"}}),
-	)
 }

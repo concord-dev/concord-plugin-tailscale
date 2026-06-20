@@ -1,4 +1,4 @@
-package main
+package tailscale
 
 import (
 	"context"
@@ -17,7 +17,7 @@ import (
 )
 
 func TestCapabilities_AdvertisesEveryHandler(t *testing.T) {
-	caps := plugin.NewSimpleAdapter(tsCollector{}).Capabilities()
+	caps := plugin.NewSimpleAdapter(Collector{}).Capabilities()
 	assert.Equal(t, "tailscale", caps.Source)
 	for _, want := range []string{typeDevices, typeACL, typeKeys} {
 		assert.Contains(t, caps.SupportedTypes, want)
@@ -96,7 +96,7 @@ func TestHandleDevices_AgainstFakeServer(t *testing.T) {
 	t.Setenv(envAPIKey, "test-token")
 	t.Setenv(envTailnet, "example.com")
 
-	out, err := (tsCollector{}).Handlers()[0].Handle(context.Background(), plugin.EvidenceRef{Type: typeDevices})
+	out, err := (Collector{}).Handlers()[0].Handle(context.Background(), plugin.EvidenceRef{Type: typeDevices})
 	require.NoError(t, err)
 	m := out.(map[string]any)
 	assert.Equal(t, "example.com", m["tailnet"])
@@ -108,7 +108,7 @@ func TestHandleDevices_AgainstFakeServer(t *testing.T) {
 
 func TestProbe_PassesWithFixtureDir(t *testing.T) {
 	t.Setenv(envFixture, t.TempDir())
-	require.NoError(t, (tsCollector{}).Probe(context.Background()))
+	require.NoError(t, (Collector{}).Probe(context.Background()))
 }
 
 func TestLoadFixture_FailsOnMalformedJSON(t *testing.T) {
@@ -116,6 +116,6 @@ func TestLoadFixture_FailsOnMalformedJSON(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "tailscale_devices.json"), []byte("{not json"), 0o644))
 	t.Setenv(envFixture, dir)
 	t.Setenv(envTailnet, "example.com")
-	_, err := (tsCollector{}).Handlers()[0].Handle(context.Background(), plugin.EvidenceRef{Type: typeDevices})
+	_, err := (Collector{}).Handlers()[0].Handle(context.Background(), plugin.EvidenceRef{Type: typeDevices})
 	require.Error(t, err)
 }
