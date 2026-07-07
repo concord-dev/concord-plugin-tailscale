@@ -3,7 +3,7 @@ module github.com/concord-dev/concord-plugin-tailscale
 go 1.25.11
 
 require (
-	github.com/concord-dev/concord-plugin-sdk v0.0.0-00010101000000-000000000000
+	github.com/concord-dev/concord-plugin-sdk v0.1.0
 	github.com/stretchr/testify v1.11.1
 )
 
@@ -26,5 +26,3 @@ require (
 	google.golang.org/protobuf v1.36.11 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-replace github.com/concord-dev/concord-plugin-sdk => ../concord-plugin-sdk
